@@ -11,9 +11,8 @@ export function mountCinematicHero(hero: HTMLElement) {
   const stage = hero.querySelector<HTMLElement>(".hero-model-stage");
   if (!page || !services || !header || !stage) return () => {};
 
-  const headerSpace = Math.max(header.offsetHeight, header.getBoundingClientRect().bottom);
-  const pinned = window.innerWidth >= 1024 && window.innerHeight >= 820
-    && hero.offsetHeight + headerSpace <= window.innerHeight;
+  // Native scrolling lets the original invitation cross the section boundary.
+  const pinned = false;
   const compact = window.innerWidth < 641;
   const animationContext = gsap.context(() => {
     const select = gsap.utils.selector(hero);
@@ -51,20 +50,93 @@ export function mountCinematicHero(hero: HTMLElement) {
         transformOrigin: "50% 80%",
         duration: 1,
       }, 0)
-      // Move the cards away from the roof and gate as the model takes focus.
+      // Carry the invitation toward its continuation beside the gathering times.
       .to(select(".model-service-scroll"), {
         y: compact ? -40 : -76,
         x: compact ? 0 : 12,
         duration: 1,
       }, 0)
-      .to(select(".model-welcome-scroll"), {
-        y: compact ? 40 : 76,
-        x: compact ? 0 : -12,
-        duration: 1,
-      }, 0)
-      .to(select(".hero-model-caption"), { y: compact ? 40 : 76, duration: 1 }, 0)
-      .to(select(".hero-model-caption"), { opacity: 0.65, duration: 0.6 }, 0.4)
       .to(select(".hero-bottom"), { opacity: 0, y: -12, duration: 0.4 }, 0.5);
+
+    const card = hero.querySelector<HTMLElement>(".model-welcome-card");
+    const cardLayer = hero.querySelector<HTMLElement>(".model-welcome-scroll");
+    const caption = hero.querySelector<HTMLElement>(".hero-model-caption");
+    const dock = services.querySelector<HTMLElement>(".service-reminder-anchor");
+    // Measure layout positions, ignoring animated transforms, so refresh and
+    // reverse scrolling always return to the same two endpoints.
+    const position = (element: HTMLElement) => {
+      let x = 0;
+      let y = 0;
+      for (let node: HTMLElement | null = element; node; node = node.offsetParent as HTMLElement | null) {
+        x += node.offsetLeft;
+        y += node.offsetTop;
+      }
+      return { x, y };
+    };
+    if (card && cardLayer && caption && dock) {
+      // Preserve the card's top edge while its details collapse into a reminder.
+      gsap.set(card, { top: card.offsetTop, bottom: "auto" });
+      const transferStartY = () =>
+        Math.round(Math.min(window.innerHeight * 0.88, position(services).y - 12));
+      const transferEndY = () => {
+        const centeredTop = (window.innerHeight - services.offsetHeight) / 2;
+        return Math.round(
+          Math.min(
+            transferStartY() - 180,
+            Math.max(headerOffset() + 24, centeredTop),
+          ),
+        );
+      };
+      const transfer = gsap.timeline({
+        defaults: { ease: "sine.inOut" },
+        scrollTrigger: {
+          id: "church-invitation-transfer",
+          trigger: services,
+          start: () => `top ${transferStartY()}px`,
+          end: () => `top ${transferEndY()}px`,
+          scrub: 1.1,
+          invalidateOnRefresh: true,
+        },
+      });
+      transfer
+        .to(cardLayer, {
+          x: () => position(dock).x - position(card).x,
+          y: () => position(dock).y - position(card).y,
+          scale: 0.78,
+          rotation: 3,
+          transformOrigin: () => `${card.offsetLeft}px ${card.offsetTop}px`,
+          duration: 1,
+        }, 0)
+        .to(card, {
+          padding: "10px 16px",
+          boxShadow: "0 8px 20px #162b3630",
+          duration: 0.95,
+        }, 0)
+        .to(card.querySelector("strong"), {
+          fontSize: "20px",
+          marginTop: "6px",
+          duration: 0.95,
+        }, 0)
+        .to(card.querySelectorAll(".model-welcome-description, .model-welcome-footer"), {
+          height: 0,
+          minHeight: 0,
+          marginTop: 0,
+          paddingTop: 0,
+          opacity: 0,
+          overflow: "hidden",
+          borderTopWidth: 0,
+          duration: 0.6,
+        }, 0.08)
+        .to(caption, {
+          x: () => position(dock).x - position(caption).x,
+          y: () => position(dock).y + 66 - position(caption).y,
+          scale: 0.78,
+          transformOrigin: "top left",
+          duration: 0.94,
+        }, 0.06)
+        .to(caption.querySelector(".eyebrow"), { color: "#d5b779", duration: 0.4 }, 0.45)
+        .to(caption.querySelector(".text-link"), { color: "#d8e0de", duration: 0.4 }, 0.45);
+    }
 
     const copyMotion = pinned ? timeline : gsap.timeline({
       defaults: { ease: "none" },

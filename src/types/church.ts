@@ -37,6 +37,10 @@ export interface ChurchEvent {
   description: string;
   speakerOrLeader?: string;
   badge?: string;
+  ministryName?: string;
+  ministryColor?: string;
+  startDateIso?: string;
+  endDateIso?: string;
   featured?: boolean;
   registrationOpen?: boolean;
   maxAttendees?: number;

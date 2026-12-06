@@ -1,6 +1,7 @@
 import { useRef, type FC } from "react";
 import { Clock, MapPin, ArrowRight, ArrowDown } from "lucide-react";
 import { ChurchModelHero } from "./ChurchModelHero";
+import { HeroNightSky } from "./HeroNightSky";
 import { useCinematicHero } from "./useCinematicHero";
 import { useHeroEntrance } from "./useHeroEntrance";
 interface HeroBannerProps {
@@ -13,6 +14,7 @@ export const HeroBanner: FC<HeroBannerProps> = ({ onPlanVisitClick }) => {
   return (
     <section ref={heroRef} id="home" className="hero-section">
       <div className="hero-atmosphere" aria-hidden="true" />
+      <HeroNightSky />
       <div className="page-container hero-grid">
         <div className="hero-copy">
           <p className="eyebrow">

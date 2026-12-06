@@ -19,17 +19,37 @@ export function mountMilestoneMotion(section: HTMLElement) {
         if (fill.scrollTrigger) triggers.push(fill.scrollTrigger);
       }
       section.querySelectorAll<HTMLElement>(".milestone-row").forEach(row => {
-        const branch = row.querySelector(".milestone-branch");
+        const branch = row.querySelector<HTMLElement>(".milestone-branch");
         const year = row.querySelector(".milestone-year");
         const details = row.querySelectorAll(".milestone-content > h3, .milestone-content > p");
         const photo = row.querySelector(".milestone-photo, .milestone-photo-placeholder");
+        if (branch) {
+          const branchLine = gsap.timeline({
+            scrollTrigger: {
+              trigger: branch,
+              start: "center 75%",
+              end: "center 68%",
+              scrub: 0.35,
+              invalidateOnRefresh: true,
+            },
+          });
+          branchLine
+            .fromTo(branch, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, 0)
+            .fromTo(branch, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "none" }, 0);
+          if (branchLine.scrollTrigger) triggers.push(branchLine.scrollTrigger);
+        }
         const reveal = gsap.timeline({
-          scrollTrigger: { trigger: row, start: "top 75%", toggleActions: "play none none reverse", invalidateOnRefresh: true },
+          scrollTrigger: {
+            trigger: branch ?? row,
+            start: "center 73%",
+            toggleActions: "play none none reverse",
+            invalidateOnRefresh: true,
+          },
         });
-        reveal.fromTo(branch, { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.out" })
-          .fromTo(year, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 0.12)
-          .fromTo(details, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.65, stagger: 0.08, ease: "power3.out" }, 0.25);
-        if (photo) reveal.fromTo(photo, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.4);
+        reveal
+          .fromTo(year, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0)
+          .fromTo(details, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: "power3.out" }, 0.1);
+        if (photo) reveal.fromTo(photo, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 0.2);
         if (reveal.scrollTrigger) triggers.push(reveal.scrollTrigger);
       });
     });

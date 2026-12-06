@@ -7,7 +7,7 @@ import {
   User,
   BookOpen,
   CheckCircle2,
-  Send,
+  ArrowRight,
   Camera,
   Maximize2,
   Users,
@@ -26,16 +26,15 @@ interface MinistryDetailModalProps {
   ministry: Ministry | null;
   isOpen: boolean;
   onClose: () => void;
+  onPlanVisitClick: () => void;
 }
 
 export const MinistryDetailModal: React.FC<MinistryDetailModalProps> = ({
   ministry,
   isOpen,
   onClose,
+  onPlanVisitClick,
 }) => {
-  const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
-  const [joinedSuccess, setJoinedSuccess] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -43,16 +42,8 @@ export const MinistryDetailModal: React.FC<MinistryDetailModalProps> = ({
 
   if (!isOpen || !ministry) return null;
 
-  const handleJoinSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setJoinedSuccess(true);
-  };
-
   const handleResetAndClose = () => {
-    setJoinedSuccess(false);
     setIsScrolled(false);
-    setName("");
-    setContact("");
     onClose();
   };
 
@@ -281,56 +272,21 @@ export const MinistryDetailModal: React.FC<MinistryDetailModalProps> = ({
             </div>
           )}
 
-          {/* Join / Connect Form */}
-          <div className="pt-6 border-t border-white/10">
-            {joinedSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-950/80 border border-emerald-500 text-center animate-in zoom-in-95 duration-200">
-                <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
-                <p className="text-sm font-bold text-white">
-                  Thank You for Connecting!
-                </p>
-                <p className="text-xs text-slate-300 mt-1">
-                  {ministry.leader} or a ministry coordinator will reach out to
-                  you shortly via SMS/Call.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleJoinSubmit} className="space-y-3">
+          <div className="pt-6 border-t border-white/10 space-y-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-dpc-gold-400 flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5" />
                   <span>
                     Interested in joining or inquiring for {ministry.name}?
                   </span>
                 </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    required
-                    placeholder="Your Name"
-                    aria-label="Your name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="px-3.5 py-2 text-xs rounded-xl bg-dpc-navy-950/90 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-dpc-gold-400"
-                  />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Mobile / Email"
-                    aria-label="Mobile number or email"
-                    value={contact}
-                    onChange={(e) => setContact(e.target.value)}
-                    className="px-3.5 py-2 text-xs rounded-xl bg-dpc-navy-950/90 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-dpc-gold-400"
-                  />
-                </div>
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={onPlanVisitClick}
                   className="w-full py-2.5 rounded-xl text-xs font-bold text-dpc-navy-950 bg-gradient-to-r from-dpc-gold-400 to-dpc-gold-300 hover:from-dpc-gold-300 hover:to-dpc-gold-200 shadow-gold-glow flex items-center justify-center gap-2 cursor-pointer transition-all transform hover:-translate-y-0.5 active:translate-y-0"
                 >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Submit Connection Request</span>
+                  <span>Plan your visit</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
-              </form>
-            )}
           </div>
         </div>
       </div>

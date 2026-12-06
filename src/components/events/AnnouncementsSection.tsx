@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Calendar, Clock, ArrowRight, Megaphone } from "lucide-react";
-import { motion } from "framer-motion";
+import { Megaphone } from "lucide-react";
 import { EVENTS_DATA } from "../../data/eventsData";
 import { ChurchEvent, Ministry } from "../../types/church";
 import { MINISTRIES_DATA } from "../../data/ministriesData";
@@ -10,7 +9,8 @@ import {
   BackendAnnouncement,
 } from "../../services/api";
 import { ChurchVideoHub } from "../video/ChurchVideoHub";
-import { ScrollReveal, scrollItemVariants } from "../ui/ScrollReveal";
+import { ScrollReveal } from "../ui/ScrollReveal";
+import { MinistryCalendar } from "./MinistryCalendar";
 
 interface AnnouncementsSectionProps {
   onSelectEvent: (event: ChurchEvent) => void;
@@ -133,7 +133,6 @@ export const AnnouncementsSection: React.FC<AnnouncementsSectionProps> = ({
   onPlanVisitClick,
   onSelectMinistry,
 }) => {
-  const [category, setCategory] = useState("all");
   const [events, setEvents] = useState<ChurchEvent[]>(EVENTS_DATA);
   const [announcements, setAnnouncements] = useState<BackendAnnouncement[]>([]);
   useEffect(() => {
@@ -151,13 +150,6 @@ export const AnnouncementsSection: React.FC<AnnouncementsSectionProps> = ({
     };
   }, []);
   const activeEvents = events.filter(isEventActive);
-  const filtered = activeEvents.filter(
-    (event) => category === "all" || event.category === category,
-  );
-  const categories = [
-    "all",
-    ...Array.from(new Set(activeEvents.map((event) => event.category))),
-  ];
   const activeAnnouncements = announcements.filter(isAnnouncementActive);
   return (
     <>
@@ -179,8 +171,8 @@ export const AnnouncementsSection: React.FC<AnnouncementsSectionProps> = ({
               </h2>
             </div>
             <p className="section-description">
-              Gather around the table, grow in God’s Word, and make memories
-              with your church family.
+              Browse upcoming gatherings by ministry, pick a date on the
+              calendar, and join your church family.
             </p>
           </ScrollReveal>
           {activeAnnouncements.length > 0 && (
@@ -201,64 +193,11 @@ export const AnnouncementsSection: React.FC<AnnouncementsSectionProps> = ({
               ))}
             </div>
           )}
-          <div
-            className="event-filters"
-            role="group"
-            aria-label="Filter events"
-          >
-            {categories.map((item) => (
-              <button
-                key={item}
-                className={category === item ? "active" : ""}
-                aria-pressed={category === item}
-                onClick={() => setCategory(item)}
-              >
-                {item === "all" ? "All gatherings" : item}
-              </button>
-            ))}
-          </div>
-          <ScrollReveal className="event-list" delay={0.04} stagger>
-            {filtered.map((event) => (
-              <motion.button
-                variants={scrollItemVariants}
-                data-reveal-item
-                className="event-row"
-                key={event.id}
-                onClick={() => onSelectEvent(event)}
-                aria-label={`View ${event.title}`}
-              >
-                <span className="event-date">
-                  <Calendar size={21} />
-                  <span>{event.date}</span>
-                </span>
-                <span className="event-summary">
-                  <small>{event.badge || event.category}</small>
-                  <h3>{event.title}</h3>
-                  <span>
-                    <Clock size={13} />
-                    {event.time}
-                  </span>
-                </span>
-                <span className="event-action">
-                  View gathering <ArrowRight size={17} />
-                </span>
-              </motion.button>
-            ))}
-          </ScrollReveal>
-          {filtered.length === 0 && (
-            <div className="empty-message">
-              <p>There are no upcoming gatherings listed here yet.</p>
-              <p>
-                Join us for Sunday worship or follow our church community for
-                new announcements.
-              </p>
-              {onPlanVisitClick && (
-                <button className="text-link" onClick={onPlanVisitClick}>
-                  Join us this Sunday <ArrowRight size={16} />
-                </button>
-              )}
-            </div>
-          )}
+          <MinistryCalendar
+            events={activeEvents}
+            onSelectEvent={onSelectEvent}
+            onPlanVisitClick={onPlanVisitClick}
+          />
         </div>
       </section>
     </>

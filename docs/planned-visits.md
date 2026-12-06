@@ -19,6 +19,10 @@ The deployed management backend is `https://dpc-managementsystem.onrender.com/ap
 
 Following deployment on 2026-10-08, read-only checks against this backend returned 200 with `database: connected` for `/api/health`, 401 for anonymous `/api/planned-visits`, and 200 for ministries, events, and announcements. Cross-origin requests from the Vercel landing page are allowed. No live visitor submission was made during these checks.
 
+The October 12 deployment logs showed a fresh `ENETUNREACH` failure against an IPv6 PostgreSQL address on port 5432. A health check from before that deployment does not establish the new instance's database connectivity. Set Render's backend `DATABASE_URL` to the exact Supabase Session pooler URI from Connect, replacing the password placeholder with the URL-encoded database password, then restart/redeploy and verify `GET /api/health` reports `database: connected`. Schema initialization now propagates failures to startup; failed initialization does not report success or start background jobs. HTTP remains available for database health checks.
+
+For a Render service with root directory `server`, use Build Command `npm ci && npm run build` and Start Command `npm start`. Start now runs the compiled server directly, avoiding an extra TypeScript build after deployment. `npm run start:build` is available when a local build-and-start command is needed.
+
 The previous `dpc-landingpage.onrender.com` backend had the failures below. The former example host, `dpc-chms-server.onrender.com`, returned 404. Neither host is the newly deployed backend.
 
 On 2026-10-08, read-only checks confirmed two independent deployment failures:

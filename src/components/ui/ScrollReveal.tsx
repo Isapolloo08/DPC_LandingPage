@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { useRef, useState, type ReactNode } from "react";
+import { motion, useInView, useReducedMotion, type Variants } from "framer-motion";
 
 interface ScrollRevealProps {
   children: ReactNode;
@@ -28,9 +28,12 @@ export const ScrollReveal = ({
   effect = "reveal",
   stagger = false,
 }: ScrollRevealProps) => {
+  const ref = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [keyboardRevealed, setKeyboardRevealed] = useState(false);
+  const inView = useInView(ref, { once: true, amount: "some", margin: "0px 0px -24px 0px" });
   const immediate = reducedMotion || keyboardRevealed;
+  const revealed = immediate || inView;
   const variants: Variants = {
     hidden: stagger ? {} : {
       opacity: 0,
@@ -49,13 +52,12 @@ export const ScrollReveal = ({
 
   return (
     <motion.div
+      ref={ref}
       className={"scroll-reveal " + className}
       data-scroll-effect={stagger ? "stagger" : effect}
       variants={variants}
       initial={reducedMotion ? false : "hidden"}
-      animate={immediate ? "visible" : undefined}
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.12, margin: "0px 0px -24px 0px" }}
+      animate={revealed ? "visible" : "hidden"}
       onFocusCapture={() => setKeyboardRevealed(true)}
     >
       {children}

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type PointerEvent } from "react";
 import { motion, useInView, useReducedMotion, useSpring } from "framer-motion";
-import { ArrowUpRight, Clock, HeartHandshake } from "lucide-react";
+import { ArrowUpRight, Clock } from "lucide-react";
+import { WelcomeInvitation, ChurchHomeDetails } from "./WelcomeInvitation";
 import churchModel from "@/assets/model-dpc-1448.webp";
 import churchModelSmall from "@/assets/model-dpc-640.webp";
 import churchModelMedium from "@/assets/model-dpc-960.webp";
@@ -41,6 +42,14 @@ export const ChurchModelHero = () => {
     >
       <div className="hero-model-stage">
         <div className="hero-model-arch" aria-hidden="true" />
+        <div className="night-moon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path
+              d="M24.8 6.5A14 14 0 1 0 33.5 29.2A11.4 11.4 0 0 1 24.8 6.5Z"
+              fill="#f6efd9"
+            />
+          </svg>
+        </div>
         <div className="hero-model-reveal">
           <div className="hero-model-entrance">
             <div
@@ -55,6 +64,7 @@ export const ChurchModelHero = () => {
                   animationPlayState: motionEnabled ? "running" : "paused",
                 }}
               >
+                <span className="hero-cross-glow" aria-hidden="true" />
                 <img
                   className="hero-model-image"
                   src={churchModel}
@@ -110,33 +120,11 @@ export const ChurchModelHero = () => {
           </a>
         </div>
         <div className="model-card-scroll model-welcome-scroll">
-          <a
-            className="model-welcome-card"
-            href="#what-to-expect"
-            aria-label="Come as you are — see what to expect on your first Sunday"
-            style={{ animationPlayState: motionEnabled ? "running" : "paused" }}
-          >
-            <span className="model-welcome-top">
-              <span className="model-card-label">YOUR FIRST SUNDAY</span>
-              <HeartHandshake size={19} strokeWidth={1.3} />
-            </span>
-            <strong>Come as you are.</strong>
-            <span className="model-welcome-description">
-              A seat for you. A family in Christ.
-            </span>
-            <span className="model-welcome-footer">
-              What to expect <ArrowUpRight size={14} />
-            </span>
-          </a>
+          <WelcomeInvitation motionRunning={motionEnabled} />
         </div>
       </div>
       <figcaption className="hero-model-caption">
-        <div>
-          <span className="eyebrow">COBANGBANG, DAET · CAMARINES NORTE</span>
-          <a className="text-link" href="#location">
-            Explore our church home <ArrowUpRight size={14} />
-          </a>
-        </div>
+        <ChurchHomeDetails />
       </figcaption>
     </figure>
   );

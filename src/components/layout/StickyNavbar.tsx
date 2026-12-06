@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Church, Menu, X } from "lucide-react";
+import { ArrowRight, Church, Menu, Moon, Sun, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, useIsPresent } from "framer-motion";
+import { useTheme } from "../../hooks/useTheme";
 
 const MobileNavigation = ({ children, reducedMotion }: { children: React.ReactNode; reducedMotion: boolean | null }) => {
   const present = useIsPresent();
@@ -23,6 +24,7 @@ export const StickyNavbar = ({
 }) => {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const reducedMotion = useReducedMotion();
+  const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
   useEffect(() => {
@@ -79,6 +81,15 @@ export const StickyNavbar = ({
           ))}
         </nav>
         <div className="nav-actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={(event) => toggleTheme(event)}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? <Sun size={17} strokeWidth={1.7} /> : <Moon size={17} strokeWidth={1.7} />}
+          </button>
           <button
             className="button button-navy nav-visit"
             onClick={onPlanVisitClick}

@@ -76,6 +76,10 @@ export const LocationMapSection = ({
                 aria-expanded={flipped}
                 tabIndex={flipped ? -1 : 0}
                 aria-hidden={flipped}
+                style={{
+                  pointerEvents: flipped ? "none" : "auto",
+                  zIndex: flipped ? 0 : 2,
+                }}
                 onClick={() => {
                   setTilt({ x: 0, y: 0 });
                   flippedByUser.current = true;
@@ -102,7 +106,15 @@ export const LocationMapSection = ({
               <div
                 className="sanctuary-back"
                 aria-hidden={!flipped}
-                inert={!flipped}
+                style={{
+                  pointerEvents: flipped ? "auto" : "none",
+                  zIndex: flipped ? 2 : 0,
+                }}
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("a, button")) return;
+                  flippedByUser.current = true;
+                  setFlipped(false);
+                }}
               >
                 <p className="eyebrow">WE'LL SAVE YOU A SEAT</p>
                 <h3>Your Sunday starts here.</h3>
@@ -122,21 +134,29 @@ export const LocationMapSection = ({
                 <a
                   href={"mailto:" + CHURCH_INFO.contact.email}
                   className="location-email"
+                  tabIndex={flipped ? 0 : -1}
                 >
                   <Mail size={15} />
                   {CHURCH_INFO.contact.email}
                 </a>
                 <div className="sanctuary-back-actions">
                   <button
+                    type="button"
                     className="button button-navy"
+                    tabIndex={flipped ? 0 : -1}
                     onClick={onPlanVisitClick}
                   >
                     Plan a visit <ArrowRight size={15} />
                   </button>
                   <button
                     ref={backButton}
+                    type="button"
                     className="text-link"
-                    onClick={() => setFlipped(false)}
+                    tabIndex={flipped ? 0 : -1}
+                    onClick={() => {
+                      flippedByUser.current = true;
+                      setFlipped(false);
+                    }}
                   >
                     <RotateCw size={14} />
                     Back to photo

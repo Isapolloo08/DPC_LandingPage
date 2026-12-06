@@ -44,11 +44,12 @@ export function useHeroEntrance(heroRef: RefObject<HTMLElement | null>) {
       hero.querySelectorAll<HTMLElement>(".model-service-card, .model-welcome-card")
         .forEach((element, index) => {
           if (interrupted || reducedMotion.matches) return;
+          const welcome = element.classList.contains("model-welcome-card");
           const animation = element.animate([
-            { opacity: 0, translate: "0 16px" },
+            { opacity: 0, translate: welcome ? "-12px 28px" : "0 16px" },
             { opacity: 1, translate: "0 0" },
           ], {
-            duration: 650, delay: 430 + index * 100,
+            duration: welcome ? 900 : 650, delay: 430 + index * 170,
             easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards",
           });
           animations.add(animation);

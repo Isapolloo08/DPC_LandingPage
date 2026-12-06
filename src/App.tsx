@@ -65,6 +65,10 @@ export const App = () => {
         ministry={selectedMinistry}
         isOpen={!!selectedMinistry}
         onClose={() => setSelectedMinistry(null)}
+        onPlanVisitClick={() => {
+          setSelectedMinistry(null);
+          openVisit();
+        }}
       />
       <EventRsvpModal
         key={selectedEvent?.id || "closed-event"}

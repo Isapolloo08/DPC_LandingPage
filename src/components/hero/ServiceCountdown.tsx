@@ -39,6 +39,9 @@ export const ServiceCountdown = () => {
   }, []);
   return (
     <section id="services" className="services-section">
+      <div className="page-container service-reminder-position" aria-hidden="true">
+        <div className="service-reminder-anchor" />
+      </div>
       <div className="page-container service-strip">
         <div className="service-item">
           <Clock />
