@@ -107,17 +107,19 @@ const getLocalMinistryMatch = (backendName: string, id: number | string, index: 
   return MINISTRIES_DATA[index % MINISTRIES_DATA.length];
 };
 
+const API_TIMEOUT_MS = 35000;
+
 /**
  * Fetch Ministries from Backend API with fallback to local static data
  */
 export async function fetchMinistries(): Promise<{ data: Ministry[]; isLive: boolean }> {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
 
     const res = await fetch(`${API_BASE_URL}/ministries`, {
       signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Accept: 'application/json' },
     });
 
     clearTimeout(timeoutId);
@@ -186,11 +188,11 @@ export async function fetchMinistries(): Promise<{ data: Ministry[]; isLive: boo
 export async function fetchAnnouncements(): Promise<{ data: BackendAnnouncement[]; isLive: boolean }> {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
 
     const res = await fetch(`${API_BASE_URL}/communications/announcements`, {
       signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Accept: 'application/json' },
     });
 
     clearTimeout(timeoutId);
@@ -210,11 +212,11 @@ export async function fetchAnnouncements(): Promise<{ data: BackendAnnouncement[
 export async function fetchEvents(): Promise<{ data: ChurchEvent[]; isLive: boolean }> {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
 
     const res = await fetch(`${API_BASE_URL}/events`, {
       signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Accept: 'application/json' },
     });
 
     clearTimeout(timeoutId);

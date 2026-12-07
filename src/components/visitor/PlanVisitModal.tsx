@@ -28,6 +28,7 @@ export const PlanVisitModal = ({ isOpen, onClose }: PlanVisitModalProps) => {
   const [ages, setAges] = useState<string[]>([]);
   const [directions, setDirections] = useState(true);
   const [contactOpen, setContactOpen] = useState(false);
+  const [visitConfirmed, setVisitConfirmed] = useState(false);
   const reducedMotion = useReducedMotion();
   const dialogRef = useDialogAccessibility(isOpen, onClose);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -116,18 +117,74 @@ export const PlanVisitModal = ({ isOpen, onClose }: PlanVisitModalProps) => {
                 <div><dt>Find us in Cobangbang</dt><dd>{address}</dd></div>
               </dl>
               {!directions && <button type="button" className="text-link" onClick={() => setStep(4)}>Open directions <ArrowRight size={16} /></button>}
-              <div className="visit-planner-contact">
-                <button type="button" className="text-link" aria-expanded={contactOpen} aria-controls="visit-planner-contact" onClick={() => setContactOpen(!contactOpen)}><Mail size={16} />Let us know you’re coming (optional)</button>
+              <div className="visit-rsvp-callout">
+                <div className="visit-rsvp-callout-copy">
+                  <p className="eyebrow">SATURDAY WELCOME CALL</p>
+                  <h4>{visitConfirmed ? "We’re expecting you this Sunday!" : "Want us to save you a seat?"}</h4>
+                  <p>
+                    {visitConfirmed
+                      ? "Your visit details are in. Our welcome team will reach out on Saturday before worship."
+                      : "Fill out your info (and any friends coming with you) so our welcome team can call or message you on Saturday."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="button button-navy"
+                  onClick={() => setContactOpen(true)}
+                >
+                  <Mail size={16} />
+                  {visitConfirmed ? "View visit confirmation" : "Let us know you’re coming"}
+                  <ArrowRight size={15} />
+                </button>
               </div>
             </>}
             {step === 4 && <Suspense fallback={<p role="status">Loading the map…</p>}><VisitMap initialExpanded allowExternalNavigation={false} title={CHURCH_INFO.name} address={`${address} ${CHURCH_INFO.address.zipCode}`} landmark="In front of Bicol CATV, near Mary's Bright Montessori" lat={CHURCH_INFO.address.mapCoordinates.lat} lng={CHURCH_INFO.address.mapCoordinates.lng} /></Suspense>}
           </motion.div>
-          <div id="visit-planner-contact" hidden={step !== 3 || !contactOpen}><VisitNotificationForm hidden={step !== 3 || !contactOpen} visitDate={visitDate} party={party} children={children} ages={ages} /></div>
         </div>
         <footer className="visit-planner-actions">
           {step > 0 ? <button type="button" className="button button-outline" onClick={() => setStep(step - 1)}><ArrowLeft size={16} />Back</button> : <span className="visit-planner-footer-note">Your choices stay on this page.</span>}
           {step < 3 ? <button type="button" className="button button-navy" onClick={() => setStep(step + 1)}>{step === 2 ? "See my Sunday guide" : "Continue"}<ArrowRight size={16} /></button> : step === 3 && directions ? <button type="button" className="button button-navy" onClick={() => setStep(4)}>Open directions <ArrowRight size={16} /></button> : <button type="button" className="button button-navy" onClick={onClose}>Done <Check size={16} /></button>}
         </footer>
+        {contactOpen && (
+          <div
+            className="visit-notify-popup-overlay"
+            onClick={event => {
+              if (event.target === event.currentTarget) setContactOpen(false);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="visit-notify-popup-title"
+              className="visit-notify-popup"
+            >
+              <header className="visit-notify-popup-header">
+                <div>
+                  <p className="eyebrow">PLAN YOUR VISIT</p>
+                  <h3 id="visit-notify-popup-title">Let us know you’re coming</h3>
+                </div>
+                <button
+                  type="button"
+                  className="visit-planner-close"
+                  onClick={() => setContactOpen(false)}
+                  aria-label="Close visit details form"
+                >
+                  <X size={18} />
+                </button>
+              </header>
+              <div className="visit-notify-popup-body">
+                <VisitNotificationForm
+                  hidden={false}
+                  visitDate={visitDate}
+                  party={party}
+                  children={children}
+                  ages={ages}
+                  onSubmitted={() => setVisitConfirmed(true)}
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

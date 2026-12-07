@@ -6455,6 +6455,246 @@
   z-index: 9999;
 }
 
+/* Visit Planner Callout, Popup & Friends / Companions Form */
+.visit-rsvp-callout {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 8px;
+  background: var(--surface-warm);
+  border: 1px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.visit-rsvp-callout-copy h4 {
+  font-family: var(--font-editorial);
+  font-size: 19px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-top: 6px;
+}
+
+.visit-rsvp-callout-copy p:not(.eyebrow) {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.visit-rsvp-callout .button {
+  align-self: flex-start;
+}
+
+.visit-notify-popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(7, 15, 22, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.visit-notify-popup {
+  position: relative;
+  width: min(580px, 100%);
+  max-height: min(86vh, 760px);
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(4, 10, 16, 0.45);
+  overflow: hidden;
+}
+
+.visit-notify-popup-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.visit-notify-popup-header h3 {
+  font-family: var(--font-editorial);
+  font-size: 24px;
+  font-weight: 400;
+  margin-top: 4px;
+  color: var(--ink);
+}
+
+.visit-notify-popup-header .visit-planner-close {
+  position: static;
+  flex-shrink: 0;
+}
+
+.visit-notify-popup-body {
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+}
+
+.visit-companions-box {
+  margin: 18px 0;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
+}
+
+.visit-companions-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.visit-companions-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.visit-companions-head strong svg {
+  color: var(--gold-ink);
+}
+
+.visit-companions-head > div > span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.visit-add-friend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--gold);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.visit-add-friend-btn:hover {
+  background: var(--gold);
+  color: #10202a;
+}
+
+.visit-companions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.visit-companion-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.visit-companion-row .visit-planner-field {
+  margin: 0;
+}
+
+.visit-remove-friend-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.visit-remove-friend-btn:hover {
+  border-color: #c85a4b;
+  color: #c85a4b;
+}
+
+/* Dark Mode Form Inputs, Selects & Dropdown Options */
+[data-theme="dark"] .visit-planner-field :is(select, input, textarea),
+[data-theme="dark"] .landing-page :is(select, input, textarea) {
+  background: #0d1820;
+  color: #f3efe6;
+  border-color: #2b4150;
+  border-radius: 5px;
+}
+
+[data-theme="dark"] .visit-planner-field :is(select, input, textarea)::placeholder,
+[data-theme="dark"] .landing-page :is(input, textarea)::placeholder {
+  color: #7c9299;
+}
+
+[data-theme="dark"] .visit-planner-field select option,
+[data-theme="dark"] .landing-page select option {
+  background: #13222d;
+  color: #f3efe6;
+}
+
+[data-theme="dark"] .visit-rsvp-callout {
+  background: #152532;
+  border-color: #d6b26766;
+}
+
+[data-theme="dark"] .visit-notify-popup {
+  background: #0f1c26;
+  border-color: #253946;
+}
+
+[data-theme="dark"] .visit-companions-box {
+  background: #13222d;
+  border-color: #253946;
+}
+
+[data-theme="dark"] .visit-add-friend-btn {
+  background: #1a2d3b;
+  border-color: #d6b26780;
+  color: #f3efe6;
+}
+
+[data-theme="dark"] .visit-add-friend-btn:hover {
+  background: #d8b56c;
+  color: #10202a;
+}
+
+[data-theme="dark"] .visit-remove-friend-btn {
+  background: #0d1820;
+  border-color: #2b4150;
+}
+
+@media (max-width: 640px) {
+  .visit-companion-row {
+    grid-template-columns: 1fr;
+  }
+  .visit-remove-friend-btn {
+    width: 100%;
+    height: 36px;
+  }
+  .visit-companions-head {
+    flex-direction: column;
+  }
+}
+
 @keyframes shooting-star-streak {
   0% {
     opacity: 0;

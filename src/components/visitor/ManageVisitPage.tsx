@@ -1,17 +1,27 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {API_BASE_URL} from '../../services/api';
 import './manageVisit.css';
 type Visit={visit_date:string;party:string;visitor_reply:string;revision:string};
 export function ManageVisitPage({token}:{token:string}) {
  const [visit,setVisit]=useState<Visit|null>(null),[date,setDate]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
+ const redirectTimer=useRef<number|undefined>(undefined);
+ useEffect(()=>()=>{if(redirectTimer.current)window.clearTimeout(redirectTimer.current);},[]);
  const request=async(action?:string)=>{
-  const response=await fetch(`${API_BASE_URL}/planned-visits/manage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action,expected_revision:visit?.revision,visit_date:date}),signal:AbortSignal.timeout(20000)});
+  const response=await fetch(`${API_BASE_URL}/planned-visits/manage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action,expected_revision:visit?.revision,visit_date:date}),signal:AbortSignal.timeout(30000)});
   const result=await response.json();if(!response.ok)throw Error(result.error||'Unable to load your visit.');return result as Visit;
  };
  useEffect(()=>{let alive=true;setBusy(true);request().then(v=>{if(alive){setVisit(v);setDate(v.visit_date);}}).catch(e=>{if(alive)setError(e instanceof Error?e.message:'Your visit is unavailable.');}).finally(()=>{if(alive)setBusy(false);});return()=>{alive=false;};},[token]);
  const update=async(action?:string)=>{
   if(busy)return;setBusy(true);setError('');setMessage('');
-  try{const v=await request(action);setVisit(v);setDate(v.visit_date);if(action)setMessage('Your response has been saved. Our welcome team will review your update.');}
+  try{
+   const v=await request(action);setVisit(v);setDate(v.visit_date);
+   if(action==='confirm'){
+    setMessage('Your visit is confirmed! Returning to our church website…');
+    redirectTimer.current=window.setTimeout(()=>{window.location.assign('/');},1600);
+   }else if(action){
+    setMessage('Your response has been saved. Our welcome team will review your update.');
+   }
+  }
   catch(e){setError(e instanceof Error?e.message:'Unable to save. Reload to check your visit before retrying.');}
   finally{setBusy(false);}
  };
