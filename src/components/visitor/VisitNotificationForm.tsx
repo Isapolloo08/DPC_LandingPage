@@ -22,9 +22,10 @@ interface CompanionEntry {
 interface VisitNotificationFormProps {
   hidden: boolean;
   visitDate: string;
-  party: string;
+  party: 'Just me' | 'With friends' | 'With family';
   children: boolean;
   ages: string[];
+  onPartyChange?: (party: 'Just me' | 'With friends' | 'With family') => void;
   onSubmitted?: (receiptId: string) => void;
 }
 
@@ -48,6 +49,7 @@ export function VisitNotificationForm({
   party,
   children,
   ages,
+  onPartyChange,
   onSubmitted,
 }: VisitNotificationFormProps) {
   const [contact, setContact] = useState({ full_name: '', email: '', phone: '', questions: '', website: '' });
@@ -110,22 +112,38 @@ export function VisitNotificationForm({
 
   const attempt = useRef({ signature: '', token: '' });
   const busy = useRef(false);
+  const upgradedFromJustMe = useRef(false);
   const update = (key: keyof typeof contact, value: string) =>
     setContact(current => ({ ...current, [key]: value }));
 
   const addCompanion = () => {
     if (companions.length >= 6) return;
     setCompanions(current => [...current, newCompanion()]);
+    if (party === 'Just me') {
+      upgradedFromJustMe.current = true;
+      onPartyChange?.('With friends');
+    }
   };
 
   const updateCompanion = (id: string, key: 'name' | 'phone', value: string) => {
     setCompanions(current =>
       current.map(item => (item.id === id ? { ...item, [key]: value } : item)),
     );
+    if (value.trim() && party === 'Just me') {
+      upgradedFromJustMe.current = true;
+      onPartyChange?.('With friends');
+    }
   };
 
   const removeCompanion = (id: string) => {
-    setCompanions(current => current.filter(item => item.id !== id));
+    setCompanions(current => {
+      const next = current.filter(item => item.id !== id);
+      if (next.length === 0 && upgradedFromJustMe.current) {
+        upgradedFromJustMe.current = false;
+        onPartyChange?.('Just me');
+      }
+      return next;
+    });
   };
 
   const submit = async (event: React.FormEvent) => {
@@ -158,12 +176,15 @@ export function VisitNotificationForm({
       .join('\n\n')
       .slice(0, 2000);
 
+    const effectiveParty =
+      party === 'Just me' && filledCompanions.length > 0 ? 'With friends' : party;
+
     const payload = {
       ...contact,
       questions: combinedQuestions,
       consent,
       visit_date: visitDate,
-      party,
+      party: effectiveParty,
       bringing_children: children,
       child_age_groups: children ? ages : [],
     };

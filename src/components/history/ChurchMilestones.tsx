@@ -1,11 +1,29 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ImageIcon } from "lucide-react";
-import { CHURCH_MILESTONES_PREVIEW, type ChurchMilestone } from "../../data/churchMilestones";
+import { CHURCH_MILESTONES_FALLBACK, type ChurchMilestone } from "../../data/churchMilestones";
+import { fetchMilestones } from "../../services/api";
 
-export default function ChurchMilestones({ milestones = CHURCH_MILESTONES_PREVIEW }: { milestones?: ChurchMilestone[] }) {
+export default function ChurchMilestones({ milestones: initialMilestones }: { milestones?: ChurchMilestone[] }) {
+  const [milestones, setMilestones] = useState<ChurchMilestone[]>(
+    () => initialMilestones ?? CHURCH_MILESTONES_FALLBACK,
+  );
   const sectionRef = useRef<HTMLElement>(null);
   const titleId = "milestones-" + useId().replace(/[^a-zA-Z0-9]/g, "");
   const hasDrafts = milestones.some(milestone => milestone.isDraft);
+
+  useEffect(() => {
+    if (initialMilestones) {
+      setMilestones(initialMilestones);
+      return;
+    }
+    let active = true;
+    fetchMilestones().then(({ data }) => {
+      if (active && data.length > 0) setMilestones(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [initialMilestones]);
 
   useEffect(() => {
     const section = sectionRef.current;

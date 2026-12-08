@@ -179,6 +179,7 @@ export const PlanVisitModal = ({ isOpen, onClose }: PlanVisitModalProps) => {
                   party={party}
                   children={children}
                   ages={ages}
+                  onPartyChange={setParty}
                   onSubmitted={() => setVisitConfirmed(true)}
                 />
               </div>

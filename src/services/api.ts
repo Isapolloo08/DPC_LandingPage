@@ -1,6 +1,7 @@
 import { Ministry, ChurchEvent } from '../types/church';
 import { MINISTRIES_DATA } from '../data/ministriesData';
 import { EVENTS_DATA } from '../data/eventsData';
+import { CHURCH_MILESTONES_FALLBACK, type ChurchMilestone } from '../data/churchMilestones';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? '/api' : 'https://dpc-managementsystem.onrender.com/api');
 
@@ -209,6 +210,93 @@ export async function fetchAnnouncements(): Promise<{ data: BackendAnnouncement[
 /**
  * Fetch Events from Backend API with fallback to local static data
  */
+export interface BackendMilestone {
+  id: number | string;
+  year: number | null;
+  title: string;
+  description: string;
+  photo_url?: string | null;
+  photo_alt?: string | null;
+  photo_caption?: string | null;
+  is_present?: boolean;
+  is_published?: boolean;
+  sort_order?: number;
+}
+
+function resolveMediaUrl(url: string | null | undefined): string | undefined {
+  if (!url || !url.trim()) return undefined;
+  const trimmed = url.trim();
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/')) {
+    const apiOrigin = API_BASE_URL.replace(/\/api\/?$/, '');
+    return apiOrigin ? `${apiOrigin}${trimmed}` : trimmed;
+  }
+  return trimmed;
+}
+
+/**
+ * Fetch published Church Milestones ("Our Story") from Backend API
+ */
+export async function fetchMilestones(): Promise<{ data: ChurchMilestone[]; isLive: boolean }> {
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+
+    const res = await fetch(`${API_BASE_URL}/milestones`, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const raw: BackendMilestone[] = await res.json();
+    if (!Array.isArray(raw) || raw.length === 0) {
+      return { data: CHURCH_MILESTONES_FALLBACK, isLive: true };
+    }
+
+    const published = raw
+      .filter((item) => item && item.is_published !== false)
+      .sort((a, b) => {
+        if (Boolean(a.is_present) !== Boolean(b.is_present)) {
+          return a.is_present ? 1 : -1;
+        }
+        const orderA = typeof a.sort_order === 'number' ? a.sort_order : Number.MAX_SAFE_INTEGER;
+        const orderB = typeof b.sort_order === 'number' ? b.sort_order : Number.MAX_SAFE_INTEGER;
+        if (orderA !== orderB) return orderA - orderB;
+        return (a.year ?? 9999) - (b.year ?? 9999);
+      });
+
+    if (published.length === 0) {
+      return { data: CHURCH_MILESTONES_FALLBACK, isLive: true };
+    }
+
+    const mapped: ChurchMilestone[] = published.map((item) => {
+      const photoSrc = resolveMediaUrl(item.photo_url);
+      return {
+        id: String(item.id),
+        year: typeof item.year === 'number' ? item.year : item.year ? Number(item.year) || null : null,
+        title: item.title,
+        description: item.description,
+        photo: photoSrc
+          ? {
+              src: photoSrc,
+              alt: item.photo_alt?.trim() || item.title,
+              caption: item.photo_caption?.trim() || undefined,
+            }
+          : undefined,
+        isDraft: false,
+        isPresent: Boolean(item.is_present),
+      };
+    });
+
+    return { data: mapped, isLive: true };
+  } catch (err) {
+    console.info('Using local fallback for milestones:', err);
+    return { data: CHURCH_MILESTONES_FALLBACK, isLive: false };
+  }
+}
+
 export async function fetchEvents(): Promise<{ data: ChurchEvent[]; isLive: boolean }> {
   try {
     const controller = new AbortController();

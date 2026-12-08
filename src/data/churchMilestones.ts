@@ -10,8 +10,8 @@ export interface ChurchMilestone {
   isPresent?: boolean;
 }
 
-// Layout preview only. Unknown years and events must be confirmed before publication.
-export const CHURCH_MILESTONES_PREVIEW: ChurchMilestone[] = [
+// Clean published fallback when live milestones have not been loaded yet.
+export const CHURCH_MILESTONES_FALLBACK: ChurchMilestone[] = [
   {
     id: "founding",
     year: CHURCH_INFO.foundedYear,
@@ -19,13 +19,6 @@ export const CHURCH_MILESTONES_PREVIEW: ChurchMilestone[] = [
     description: "Since 2007, we’ve gathered in Daet to worship Jesus, care for one another, and share His love.",
     isDraft: false,
   },
-  ...Array.from({ length: 4 }, (_, index): ChurchMilestone => ({
-    id: `draft-${index + 1}`,
-    year: null,
-    title: "Milestone details to be added",
-    description: "The year, event, and historical photo for this chapter will be added after confirmation.",
-    isDraft: true,
-  })),
   {
     id: "today",
     year: null,
@@ -35,3 +28,5 @@ export const CHURCH_MILESTONES_PREVIEW: ChurchMilestone[] = [
     isPresent: true,
   },
 ];
+
+export const CHURCH_MILESTONES_PREVIEW = CHURCH_MILESTONES_FALLBACK;
