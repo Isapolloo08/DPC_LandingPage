@@ -8,8 +8,7 @@ import childrenPhoto from "../../assets/Kinder Ministry/516368798_40040606632551
 import worshipPhoto from "../../assets/Junior Adult Minitry/626386732_906329712047578_6172969032115822277_n.webp";
 import mealPhoto from "../../assets/Junior Adult Minitry/724019843_1322877753302746_8993175069316953491_n.webp";
 
-// Draft history stays in the local preview until confirmed milestones are supplied.
-const ChurchMilestones = import.meta.env.DEV ? lazy(() => import("../history/ChurchMilestones")) : null;
+const ChurchMilestones = lazy(() => import("../history/ChurchMilestones"));
 
 const questions = [
   {
@@ -75,7 +74,7 @@ export const WhatToExpectSection = ({
   return (
     <>
       <section id="about" className="about-section">
-        {ChurchMilestones && <Suspense fallback={null}><ChurchMilestones /></Suspense>}
+        <Suspense fallback={null}><ChurchMilestones /></Suspense>
         <ScrollReveal className="page-container about-grid">
           <h2>
             Different stories.
