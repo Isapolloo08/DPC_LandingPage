@@ -381,3 +381,88 @@ export async function fetchEvents(): Promise<{ data: ChurchEvent[]; isLive: bool
     return { data: EVENTS_DATA, isLive: false };
   }
 }
+
+export type EventRsvpAnswer = 'yes' | 'maybe' | 'no';
+
+export interface PublicEventRsvpPayload {
+  name: string;
+  email: string;
+  phone: string;
+  attendees_count: number;
+  answer: EventRsvpAnswer;
+  reason: string;
+}
+
+export interface PublicEventRsvpResponse {
+  message: string;
+  invitationToken?: string;
+  emailQueued?: boolean;
+}
+
+/**
+ * Submit a public event RSVP to the unified ChMS Event Invitations endpoint.
+ */
+export async function submitPublicEventRsvp(
+  eventId: string,
+  payload: PublicEventRsvpPayload,
+): Promise<PublicEventRsvpResponse> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/event-invitations/public/by-event/${encodeURIComponent(eventId)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      },
+    );
+
+    const data = await res.json().catch(() => null);
+
+    if (!res.ok) {
+      if (typeof data?.error === 'string' && data.error.trim()) {
+        throw new Error(data.error.trim());
+      }
+      if (res.status === 410) {
+        throw new Error('This event has already started. Registration is closed.');
+      }
+      if (res.status === 400) {
+        throw new Error('Please check your details and try again.');
+      }
+      throw new Error(
+        'Unable to complete your registration right now. Please try again shortly.',
+      );
+    }
+
+    return {
+      message:
+        typeof data?.message === 'string' && data.message.trim()
+          ? data.message.trim()
+          : 'Registration confirmed! Please check your email for a confirmation and a link to update your response anytime.',
+      invitationToken:
+        typeof data?.invitationToken === 'string' ? data.invitationToken : undefined,
+      emailQueued:
+        typeof data?.emailQueued === 'boolean' ? data.emailQueued : undefined,
+    };
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error(
+        'The request timed out while contacting the church server. Please try again.',
+      );
+    }
+    if (err instanceof Error && err.message && err.name !== 'TypeError') {
+      throw err;
+    }
+    throw new Error(
+      'Unable to reach the church server right now. Please check your connection and try again.',
+    );
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
