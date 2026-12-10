@@ -44,6 +44,10 @@ export interface BackendEvent {
   ministry_color?: string | null;
   creator_name?: string | null;
   rsvp_count?: number;
+  rsvp_deadline?: string | null;
+  response_deadline?: string | null;
+  rsvp_open?: boolean;
+  rsvp_closed?: boolean;
 }
 
 // Icon mapper for backend ministry names
@@ -354,6 +358,14 @@ export async function fetchEvents(): Promise<{ data: ChurchEvent[]; isLive: bool
             ? 'Discipleship'
             : 'Fellowship';
 
+      const rawDeadline = be.rsvp_deadline || be.response_deadline || undefined;
+      const deadlineDate = rawDeadline ? new Date(rawDeadline) : null;
+      const deadlinePassed = Boolean(
+        deadlineDate && !isNaN(deadlineDate.getTime()) && deadlineDate.getTime() < now,
+      );
+      const rsvpClosed =
+        be.rsvp_closed === true || be.rsvp_open === false || deadlinePassed;
+
       return {
         id: String(be.id),
         title: be.title,
@@ -368,6 +380,8 @@ export async function fetchEvents(): Promise<{ data: ChurchEvent[]; isLive: bool
         ministryColor: be.ministry_color || undefined,
         startDateIso: be.start_time,
         endDateIso: be.end_time,
+        rsvpDeadlineIso: rawDeadline,
+        rsvpClosed,
         featured: idx === 0,
         registrationOpen: true,
         maxAttendees: 150,

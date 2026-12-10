@@ -41,6 +41,8 @@ export interface ChurchEvent {
   ministryColor?: string;
   startDateIso?: string;
   endDateIso?: string;
+  rsvpDeadlineIso?: string;
+  rsvpClosed?: boolean;
   featured?: boolean;
   registrationOpen?: boolean;
   maxAttendees?: number;

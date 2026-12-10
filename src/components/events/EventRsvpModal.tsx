@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import {
   X,
   Calendar,
+  Clock,
   MapPin,
   User,
   Mail,
@@ -11,9 +12,11 @@ import {
   CheckCircle2,
   Send,
   Ticket,
+  ExternalLink,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { ChurchEvent } from "../../types/church";
+import { CHURCH_INFO } from "../../data/churchInfo";
 import {
   submitPublicEventRsvp,
   type EventRsvpAnswer,
@@ -132,6 +135,27 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
   const passReference = confirmation?.invitationToken
     ? `REF-${confirmation.invitationToken.slice(0, 8).toUpperCase()}`
     : "CONFIRMED";
+
+  const formattedDeadline = (() => {
+    if (!event.rsvpDeadlineIso) return null;
+    const d = new Date(event.rsvpDeadlineIso);
+    if (isNaN(d.getTime())) return null;
+    return d.toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  })();
+
+  const isRsvpClosed = Boolean(
+    event.rsvpClosed ||
+      (event.rsvpDeadlineIso &&
+        !isNaN(new Date(event.rsvpDeadlineIso).getTime()) &&
+        new Date(event.rsvpDeadlineIso).getTime() < Date.now()),
+  );
 
   return (
     <div
@@ -297,10 +321,51 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
 
             {/* RSVP Form */}
             {event.registrationOpen ? (
+              isRsvpClosed ? (
+                <div className="event-rsvp-closed" role="status">
+                  <div className="event-rsvp-closed-head">
+                    <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <strong>
+                      Online RSVP closed
+                      {formattedDeadline ? ` on ${formattedDeadline}` : ""}
+                    </strong>
+                  </div>
+                  <p>
+                    New online registrations for this event have closed.{" "}
+                    <strong>Already registered?</strong> You can still update or
+                    cancel your answer using the personal link in your
+                    confirmation email until the event starts.
+                  </p>
+                  <div className="event-rsvp-closed-actions">
+                    <a
+                      href={CHURCH_INFO.contact.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="event-rsvp-contact-link"
+                    >
+                      Message us on Facebook <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <a
+                      href={`mailto:${CHURCH_INFO.contact.email}`}
+                      className="event-rsvp-contact-link"
+                    >
+                      <Mail className="w-3.5 h-3.5" /> Email church office
+                    </a>
+                  </div>
+                </div>
+              ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-dpc-gold-400">
-                  Register / Reserve Your Seat
-                </h4>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-dpc-gold-400">
+                    Register / Reserve Your Seat
+                  </h4>
+                  {formattedDeadline && (
+                    <span className="event-rsvp-deadline">
+                      <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      Respond by {formattedDeadline}
+                    </span>
+                  )}
+                </div>
 
                 <fieldset
                   disabled={isSubmitting}
@@ -499,6 +564,7 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
                   )}
                 </button>
               </form>
+              )
             ) : (
               <div className="text-center py-4 text-slate-300 text-sm">
                 <p>
