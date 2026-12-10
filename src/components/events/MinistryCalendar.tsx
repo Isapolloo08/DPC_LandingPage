@@ -103,12 +103,18 @@ function resolveEventDateRange(event: ChurchEvent): {
       const end = event.endDateIso ? new Date(event.endDateIso) : start;
       const validEnd =
         !isNaN(end.getTime()) && end.getTime() >= start.getTime() ? end : start;
+      const durationMs = validEnd.getTime() - start.getTime();
+      // Overnight single-session events ending early next morning (e.g. 4:00 PM – 1:30 AM)
+      // should stay on their start date instead of spilling onto the next calendar day.
+      const isOvernightSingleEvent =
+        durationMs < 18 * 60 * 60 * 1000 && validEnd.getHours() < 6;
+      const effectiveEnd = isOvernightSingleEvent ? start : validEnd;
       return {
         start: new Date(start.getFullYear(), start.getMonth(), start.getDate()),
         end: new Date(
-          validEnd.getFullYear(),
-          validEnd.getMonth(),
-          validEnd.getDate(),
+          effectiveEnd.getFullYear(),
+          effectiveEnd.getMonth(),
+          effectiveEnd.getDate(),
         ),
         recurringFirstSunday: false,
       };
